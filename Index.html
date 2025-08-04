@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมคณิตศาสตร์ระดับมัธยมต้น</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            min-height: 100vh;
+        }
+        
+        .title-shadow {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .question-card {
+            perspective: 1000px;
+            transition: transform 0.3s;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .option-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .option-btn.correct {
+            background-color: #10b981 !important;
+            color: white;
+            border-color: #0f9a6c;
+        }
+        
+        .option-btn.incorrect {
+            background-color: #ef4444 !important;
+            color: white;
+            border-color: #d73737;
+        }
+        
+        .progress-bar-bg {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #e2e8f0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4481eb 0%, #04befe 100%);
+            transition: width 0.5s ease;
+        }
+        
+        @keyframes fall {
+            0% {
+                opacity: 1;
+                top: -10%;
+                transform: translateX(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                top: 110%;
+                transform: translateX(var(--translateX)) rotate(var(--rotate));
+            }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 15px;
+            opacity: 0;
+            animation: fall 5s linear forwards;
+        }
+
+        .topic-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .topic-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal-content {
+            transition: transform 0.3s ease;
+        }
+        
+        body.show-modal .modal {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        body.show-modal .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        .explanation-step {
+            padding: 8px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+        
+        .explanation-step:last-child {
+            border-bottom: none;
+        }
+        
+        .formula-box {
+            background-color: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            padding: 8px 12px;
+            margin: 8px 0;
+            font-style: italic;
+        }
+        
+        .main-title {
+            background: linear-gradient(to right, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-extrabold main-title title-shadow py-4">
+                คณิตคิดสนุก By คุณครูอรรถพร สิงห์ธนะ
+            </h1>
+        </div>
+        
+        <div id="main-screen" class="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-8">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-2 text-indigo-700">เกมคณิตศาสตร์ระดับมัธยมต้น</h2>
+            <p class="text-center text-gray-600 mb-8">เลือกชั้นเรียนที่คุณต้องการฝึกฝน</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl p-5 shadow-md topic-card" data-grade="1">
+                    <h2 class="text-xl font-bold text-blue-800 mb-3">คณิตศาสตร์ ม.1</h2>
+                    <ul class="text-blue-700 space-y-2 mb-4 list-disc list-inside">
+                        <li>จำนวนเต็ม</li>
+                        <li>เลขยกกำลัง</li>
+                        <li>พื้นฐานทางเรขาคณิต</li>
+                        <li>สมการเชิงเส้นตัวแปรเดียว</li>
+                        <li>อัตราส่วนและร้อยละ</li>
+                    </ul>
+                    <button class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300 grade-btn">
+                        เลือกชั้นเรียน
+                    </button>
+                </div>
+                
+                <div class="bg-gradient-to-br from-purple-100 to-purple-200 rounded-xl p-5 shadow-md topic-card" data-grade="2">
+                    <h2 class="text-xl font-bold text-purple-800 mb-3">คณิตศาสตร์ ม.2</h2>
+                    <ul class="text-purple-700 space-y-2 mb-4 list-disc list-inside">
+                        <li>ทฤษฎีบทพีทาโกรัส</li>
+                        <li>จำนวนจริง</li>
+                        <li>การแยกตัวประกอบพหุนาม</li>
+                        <li>การแปลงทางเรขาคณิต</li>
+                        <li>สถิติเบื้องต้น</li>
+                    </ul>
+                    <button class="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300 grade-btn">
+                        เลือกชั้นเรียน
+                    </button>
+                </div>
+                
+                <div class="bg-gradient-to-br from-green-100 to-green-200 rounded-xl p-5 shadow-md topic-card" data-grade="3">
+                    <h2 class="text-xl font-bold text-green-800 mb-3">คณิตศาสตร์ ม.3</h2>
+                    <ul class="text-green-700 space-y-2 mb-4 list-disc list-inside">
+                        <li>พื้นที่ผิวและปริมาตร</li>
+                        <li>ระบบสมการเชิงเส้น</li>
+                        <li>ความคล้าย</li>
+                        <li>อสมการ</li>
+                        <li>ความน่าจะเป็น</li>
+                    </ul>
+                    <button class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition duration-300 grade-btn">
+                        เลือกชั้นเรียน
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="topic-screen" class="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-8 hidden">
+            <div class="flex items-center mb-6">
+                <button id="back-to-main" class="mr-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold p-2 rounded-lg transition duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+                <h2 id="grade-title" class="text-2xl font-bold text-indigo-700"></h2>
+            </div>
+            
+            <div id="subtopics-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                </div>
+        </div>
+        
+        <div id="game-screen" class="hidden">
+            <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 mb-8">
+                <div class="flex items-center mb-6">
+                    <button id="back-to-topics" class="mr-4 bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold p-2 rounded-lg transition duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <h2 id="topic-title" class="text-2xl font-bold text-indigo-700"></h2>
+                </div>
+                
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium text-gray-700">คำถามที่: <span id="question-number">1</span>/<span id="total-questions">5</span></span>
+                        <span class="text-sm font-medium text-gray-700">คะแนน: <span id="score">0</span></span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress" id="progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="question-card bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 shadow-md mb-6">
+                    <h3 class="text-xl font-bold text-indigo-800 mb-4" id="question-text">คำถามจะปรากฏที่นี่</h3>
+                    <div id="question-image-container" class="mb-4 hidden">
+                        <img id="question-image" src="" alt="โจทย์ปัญหา" class="mx-auto max-h-60">
+                    </div>
+                </div>
+                
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    </div>
+                
+                <div id="explanation-container" class="bg-gray-50 rounded-xl p-5 mb-6 hidden">
+                    <h4 class="font-bold text-gray-800 mb-3">คำอธิบาย:</h4>
+                    <div id="explanation-text" class="text-gray-700 space-y-2"></div>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <button id="hint-btn" class="bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                        💡 คำใบ้
+                    </button>
+                    <button id="next-btn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300 hidden">
+                        ข้อถัดไป
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="result-screen" class="bg-white rounded-2xl shadow-lg p-6 md:p-8 hidden">
+             <div class="relative">
+                <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+                <h2 class="text-3xl font-bold text-center mb-4 text-indigo-700">สรุปผลคะแนน</h2>
+                
+                <div class="bg-gradient-to-r from-indigo-50 to-blue-50 rounded-xl p-6 shadow-md mb-6">
+                    <div class="flex flex-col items-center">
+                        <div id="result-emoji" class="text-6xl mb-4">🎉</div>
+                        <h3 class="text-2xl font-bold text-indigo-800 mb-2">คุณได้คะแนน: <span id="final-score">0</span>/<span id="max-score">5</span></h3>
+                        <p id="result-message" class="text-lg text-indigo-600 mb-4 text-center">ข้อความแสดงผล</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-2">สถิติ:</h4>
+                        <ul class="space-y-2 text-gray-700">
+                            <li>✔️ ตอบถูก: <span id="correct-count">0</span> ข้อ</li>
+                            <li>❌ ตอบผิด: <span id="incorrect-count">0</span> ข้อ</li>
+                            <li>💡 ใช้คำใบ้: <span id="hint-count">0</span> ครั้ง</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-gray-800 mb-2">หัวข้อที่ควรทบทวน:</h4>
+                        <ul id="review-topics" class="space-y-2 text-gray-700 list-disc list-inside">
+                            </ul>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-4 mt-6">
+                    <button id="retry-btn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                        เล่นอีกครั้ง
+                    </button>
+                    <button id="back-to-main-from-result" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                        กลับหน้าหลัก
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="hint-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 opacity-0 pointer-events-none modal">
+        <div class="bg-white rounded-xl p-6 max-w-md w-11/12 transform -translate-y-8 scale-95 modal-content">
+            <h3 class="text-xl font-bold text-indigo-700 mb-4">💡 คำใบ้</h3>
+            <p id="hint-text" class="text-gray-700 mb-6">คำใบ้จะปรากฏที่นี่</p>
+            <div class="flex justify-end">
+                <button id="close-hint" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg transition duration-300">
+                    เข้าใจแล้ว
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- DATA ---
+        const mathTopics = {
+            1: { name: "คณิตศาสตร์ ม.1", topics: [{ id: "m1_integers", name: "จำนวนเต็ม", icon: "➕➖", color: "blue" }, { id: "m1_exponents", name: "เลขยกกำลัง", icon: "🔢", color: "indigo" }, { id: "m1_geometry", name: "พื้นฐานทางเรขาคณิต", icon: "📐", color: "purple" }, { id: "m1_linear_equations", name: "สมการเชิงเส้นตัวแปรเดียว", icon: "🔣", color: "pink" }, { id: "m1_ratio_percent", name: "อัตราส่วนและร้อยละ", icon: "💯", color: "red" }] },
+            2: { name: "คณิตศาสตร์ ม.2", topics: [{ id: "m2_pythagoras", name: "ทฤษฎีบทพีทาโกรัส", icon: "📐", color: "purple" }, { id: "m2_real_numbers", name: "จำนวนจริง", icon: "♾️", color: "indigo" }, { id: "m2_polynomials", name: "การแยกตัวประกอบพหุนาม", icon: "🧩", color: "blue" }, { id: "m2_transformations", name: "การแปลงทางเรขาคณิต", icon: "🔄", color: "green" }, { id: "m2_statistics", name: "สถิติเบื้องต้น", icon: "📊", color: "yellow" }] },
+            3: { name: "คณิตศาสตร์ ม.3", topics: [{ id: "m3_surface_volume", name: "พื้นที่ผิวและปริมาตร", icon: "📦", color: "green" }, { id: "m3_linear_systems", name: "ระบบสมการเชิงเส้น", icon: "🔣", color: "blue" }, { id: "m3_similarity", name: "ความคล้าย", icon: "🔍", color: "purple" }, { id: "m3_inequalities", name: "อสมการ", icon: "⚖️", color: "red" }, { id: "m3_probability", name: "ความน่าจะเป็น", icon: "🎲", color: "yellow" }] }
+        };
+
+        const questions = {
+            // --- ม.1 ---
+            m1_integers: [
+                { question: "จงหาผลบวกของ (-15) + 8", options: ["-23", "-7", "7", "23"], answer: 1, explanation: "การบวกจำนวนเต็มลบกับจำนวนเต็มบวก ให้นำค่าสัมบูรณ์ (ค่าตัวเลขไม่คิดเครื่องหมาย) มาลบกัน (15 - 8 = 7) แล้วใส่เครื่องหมายตามจำนวนที่มีค่าสัมบูรณ์มากกว่า ซึ่งก็คือ -15 ดังนั้นคำตอบคือ -7", hint: "เมื่อบวกจำนวนเต็มลบกับจำนวนเต็มบวก ให้นำค่าสัมบูรณ์มาลบกัน แล้วใส่เครื่องหมายของจำนวนที่มีค่าสัมบูรณ์มากกว่า" }, 
+                { question: "จงหาผลคูณของ (-6) × (-9)", options: ["-54", "-15", "15", "54"], answer: 3, explanation: "การคูณจำนวนเต็มที่มีเครื่องหมายเหมือนกัน (ลบคูณลบ) จะได้ผลลัพธ์เป็นจำนวนเต็มบวก ดังนั้น (-6) × (-9) = 54", hint: "ลบ คูณ ลบ ได้ บวก" }, 
+                { question: "จงหาผลลัพธ์ของ 18 ÷ (-2)", options: ["-9", "-6", "6", "9"], answer: 0, explanation: "การหารจำนวนเต็มที่มีเครื่องหมายต่างกัน (บวกหารลบ) จะได้ผลลัพธ์เป็นจำนวนเต็มลบ ดังนั้น 18 ÷ (-2) = -9", hint: "เมื่อหารจำนวนเต็มที่มีเครื่องหมายต่างกัน ผลลัพธ์จะเป็นลบ" }, 
+                { question: "จงหาค่าของ |-12| - |8|", options: ["-20", "-4", "4", "20"], answer: 2, explanation: "ค่าสัมบูรณ์ของ |-12| คือ 12 และค่าสัมบูรณ์ของ |8| คือ 8 ดังนั้น 12 - 8 = 4", hint: "ค่าสัมบูรณ์ (เส้นตรงสองเส้นขนาบตัวเลข) คือระยะห่างจาก 0 ซึ่งเป็นบวกเสมอ" }, 
+                { question: "จงหาผลลัพธ์ของ (-3)² × (-2)", options: ["-18", "12", "18", "-12"], answer: 0, explanation: "คำนวณเลขยกกำลังก่อน (-3)² = (-3)×(-3) = 9 จากนั้นนำไปคูณกับ -2 จะได้ 9 × (-2) = -18", hint: "ทำในวงเล็บหรือยกกำลังก่อน แล้วค่อยคูณ" }, 
+            ],
+            m1_exponents: [
+                { question: "จงหาค่าของ 2⁵", options: ["10", "16", "25", "32"], answer: 3, explanation: "2⁵ หมายถึง 2 คูณกัน 5 ครั้ง: 2 × 2 × 2 × 2 × 2 = 32", hint: "2⁵ ไม่ใช่ 2×5" }, 
+                { question: "จงหาค่าของ 5² × 5³", options: ["5⁵", "5⁶", "25⁶", "10⁵"], answer: 0, explanation: "ตามสมบัติเลขยกกำลัง เมื่อฐานเหมือนกันคูณกัน ให้นำเลขชี้กำลังมาบวกกัน: 5² × 5³ = 5²⁺³ = 5⁵", hint: "เมื่อฐานเหมือนกันคูณกัน ให้นำเลขชี้กำลังมาบวกกัน" }, 
+                { question: "จงหาค่าของ (4²)³", options: ["4⁵", "4⁶", "8³", "12²"], answer: 1, explanation: "ตามสมบัติเลขยกกำลัง เมื่อมีเลขยกกำลังซ้อนกัน ให้นำเลขชี้กำลังมาคูณกัน: (4²)³ = 4²ˣ³ = 4⁶", hint: "เมื่อมีเลขยกกำลังซ้อนกัน ให้นำเลขชี้กำลังมาคูณกัน" }, 
+                { question: "จงทำให้ (3x²)² อยู่ในรูปอย่างง่าย", options: ["6x⁴", "9x⁴", "3x⁴", "9x²"], answer: 1, explanation: "กระจายกำลังสองเข้าไปทั้งสัมประสิทธิ์และตัวแปร: (3)² × (x²)² = 9 × x²ˣ² = 9x⁴", hint: "อย่าลืมยกกำลังตัวเลขข้างหน้าด้วย" }, 
+                { question: "จำนวนใดๆ ที่ไม่เท่ากับ 0 เมื่อยกกำลังด้วย 0 จะมีค่าเท่าใด", options: ["0", "1", "เท่ากับจำนวนนั้น", "หาค่าไม่ได้"], answer: 1, explanation: "ตามนิยามทางคณิตศาสตร์ จำนวนใดๆ (ยกเว้น 0) เมื่อยกกำลัง 0 จะมีค่าเท่ากับ 1 เสมอ", hint: "นี่คือกฎพื้นฐานของเลขยกกำลัง" }, 
+            ],
+            m1_geometry: [
+                { question: "มุมภายในของรูปสามเหลี่ยมรวมกันได้กี่องศา", options: ["90°", "180°", "270°", "360°"], answer: 1, explanation: "ผลรวมของมุมภายในของรูปสามเหลี่ยมใดๆ จะเท่ากับ 180 องศาเสมอ", hint: "ไม่ว่าจะเป็นสามเหลี่ยมชนิดไหน มุมภายในจะรวมกันได้เท่าเดิมเสมอ" },
+                { question: "มุมตรงมีขนาดกี่องศา", options: ["45°", "90°", "180°", "360°"], answer: 2, explanation: "มุมตรง (Straight Angle) คือมุมที่มีขนาดเท่ากับ 180 องศา หรือสองเท่าของมุมฉาก", hint: "นึกถึงเส้นตรง" },
+                { question: "รูปสี่เหลี่ยมผืนผ้ามีแกนสมมาตรกี่แกน", options: ["1 แกน", "2 แกน", "4 แกน", "ไม่มี"], answer: 1, explanation: "รูปสี่เหลี่ยมผืนผ้ามีแกนสมมาตร 2 แกน คือเส้นที่ลากผ่านจุดกึ่งกลางของด้านตรงข้าม", hint: "แกนสมมาตรคือเส้นที่พับแล้วรูปทับกันสนิท" },
+                { question: "มุมประชิดบนเส้นตรงเดียวกันรวมกันได้เท่าใด", options: ["90°", "180°", "270°", "360°"], answer: 1, explanation: "มุมประชิดบนเส้นตรงเดียวกัน จะรวมกันได้ 180 องศาเสมอ", hint: "มุมประชิดรวมกันแล้วจะกลายเป็นมุมตรง" },
+                { question: "รูปวงกลมมีรัศมี 5 ซม. จะมีเส้นผ่านศูนย์กลางยาวเท่าใด", options: ["2.5 ซม.", "5 ซม.", "10 ซม.", "25 ซม."], answer: 2, explanation: "เส้นผ่านศูนย์กลางมีความยาวเป็นสองเท่าของรัศมี ดังนั้น 5 × 2 = 10 เซนติเมตร", hint: "เส้นผ่านศูนย์กลาง = 2 × รัศมี" }
+            ],
+            m1_linear_equations: [
+                { question: "จากสมการ x + 7 = 12 จงหาค่า x", options: ["3", "5", "7", "19"], answer: 1, explanation: "ย้าย 7 จากบวกไปเป็นลบ จะได้ x = 12 - 7 ดังนั้น x = 5", hint: "ย้ายข้างแล้วเปลี่ยนเครื่องหมาย" },
+                { question: "จากสมการ 3y = 21 จงหาค่า y", options: ["3", "6", "7", "18"], answer: 2, explanation: "ย้าย 3 จากคูณไปเป็นหาร จะได้ y = 21 / 3 ดังนั้น y = 7", hint: "จากคูณย้ายไปเป็นหาร" },
+                { question: "จากสมการ 2a - 5 = 11 จงหาค่า a", options: ["3", "8", "10", "16"], answer: 1, explanation: "ย้าย -5 ไปเป็น +5 ได้ 2a = 11 + 5 = 16 จากนั้นย้าย 2 ไปหาร จะได้ a = 16 / 2 = 8", hint: "ย้ายตัวเลขที่อยู่ไกลตัวแปรก่อน" },
+                { question: "จากสมการ k/4 + 1 = 5 จงหาค่า k", options: ["4", "10", "16", "24"], answer: 2, explanation: "ย้าย +1 ไปเป็น -1 ได้ k/4 = 5 - 1 = 4 จากนั้นย้าย 4 ไปคูณ จะได้ k = 4 × 4 = 16", hint: "ย้ายบวกลบก่อน แล้วค่อยย้ายคูณหาร" },
+                { question: "ถ้า 5(x - 2) = 20 แล้ว x มีค่าเท่าใด", options: ["4", "6", "8", "10"], answer: 1, explanation: "นำ 5 ไปหารก่อนได้ x - 2 = 20/5 = 4 จากนั้นย้าย -2 ไปบวก จะได้ x = 4 + 2 = 6", hint: "สามารถนำตัวเลขหน้าวงเล็บไปหารอีกฝั่งได้เลย" }
+            ],
+            m1_ratio_percent: [
+                { question: "อัตราส่วน 3 : 5 เท่ากับอัตราส่วนในข้อใด", options: ["6 : 8", "6 : 10", "9 : 12", "9 : 18"], answer: 1, explanation: "การทำให้อัตราส่วนเท่าเดิมคือการคูณด้วยจำนวนเดียวกัน 3 : 5 เมื่อคูณด้วย 2 จะได้ (3×2) : (5×2) = 6 : 10", hint: "ลองคูณหรือหารทั้งสองฝั่งด้วยเลขเดียวกัน" },
+                { question: "ซื้อเสื้อราคา 500 บาท ลดราคา 20% จะต้องจ่ายเงินเท่าไร", options: ["100 บาท", "300 บาท", "400 บาท", "480 บาท"], answer: 2, explanation: "ส่วนลด 20% ของ 500 คือ (20/100) × 500 = 100 บาท ดังนั้นราคาที่ต้องจ่ายคือ 500 - 100 = 400 บาท", hint: "หาจำนวนเงินที่ลดก่อน แล้วค่อยนำไปลบออกจากราคาเต็ม" },
+                { question: "25 คิดเป็นกี่เปอร์เซ็นต์ของ 50", options: ["20%", "25%", "40%", "50%"], answer: 3, explanation: "คิดได้จาก (25 / 50) × 100 = 0.5 × 100 = 50%", hint: "(ส่วนที่สนใจ / ทั้งหมด) × 100" },
+                { question: "ในห้องมีนักเรียนชาย 15 คน หญิง 10 คน อัตราส่วนของนักเรียนชายต่อหญิงคือเท่าใด", options: ["10:15", "15:25", "3:2", "2:3"], answer: 2, explanation: "อัตราส่วนคือ 15 : 10 นำ 5 มาหารทั้งสองข้างเพื่อทำให้เป็นอัตราส่วนอย่างต่ำ จะได้ (15/5) : (10/5) = 3 : 2", hint: "ทำเป็นอัตราส่วนอย่างต่ำโดยหา ห.ร.ม. มาหาร" },
+                { question: "ฝากเงิน 2,000 บาท ได้ดอกเบี้ย 5% ต่อปี เมื่อครบปีจะได้ดอกเบี้ยกี่บาท", options: ["50 บาท", "100 บาท", "200 บาท", "500 บาท"], answer: 1, explanation: "ดอกเบี้ยคือ (5/100) × 2,000 = 100 บาท", hint: "เปอร์เซ็นต์คือ ส่วนร้อย" }
+            ],
+            // --- ม.2 ---
+            m2_pythagoras: [
+                { question: "สามเหลี่ยมมุมฉากมีด้านประกอบมุมฉากยาว 3 และ 4 หน่วย ด้านตรงข้ามมุมฉากจะยาวกี่หน่วย", options: ["5", "6", "7", "8"], answer: 0, explanation: "จาก c² = a² + b² จะได้ c² = 3² + 4² = 9 + 16 = 25 ดังนั้น c = √25 = 5 หน่วย", hint: "ใช้สูตร a² + b² = c²" },
+                { question: "สามเหลี่ยมมุมฉากมีด้านตรงข้ามมุมฉากยาว 13 หน่วย และด้านประกอบมุมฉากด้านหนึ่งยาว 5 หน่วย อีกด้านจะยาวกี่หน่วย", options: ["8", "10", "12", "14"], answer: 2, explanation: "จาก c² = a² + b² จะได้ 13² = 5² + b² => 169 = 25 + b² => b² = 144 ดังนั้น b = √144 = 12 หน่วย", hint: "ต้องย้ายข้างเพื่อหาด้านที่เหลือ" },
+                { question: "บันไดยาว 10 เมตร วางพาดกำแพงโดยโคนบันไดห่างจากกำแพง 6 เมตร ปลายบันไดจะจรดกำแพงที่ความสูงกี่เมตร", options: ["4", "7", "8", "9"], answer: 2, explanation: "ความยาวบันไดคือด้านตรงข้ามมุมฉาก จะได้ 10² = a² + 6² => 100 = a² + 36 => a² = 64 ดังนั้น a = √64 = 8 เมตร", hint: "บันไดคือด้าน c" },
+                { question: "ข้อใดเป็นความยาวของด้านของสามเหลี่ยมมุมฉาก", options: ["2, 3, 4", "4, 5, 6", "5, 12, 13", "6, 7, 8"], answer: 2, explanation: "ต้องตรวจสอบว่า a² + b² = c² หรือไม่ สำหรับ 5, 12, 13 จะได้ 5² + 12² = 25 + 144 = 169 และ 13² = 169 ซึ่งเท่ากันพอดี", hint: "นำด้านสั้น 2 ด้านยกกำลังสองบวกกัน ต้องเท่ากับด้านยาวสุดยกกำลังสอง" },
+                { question: "สี่เหลี่ยมจัตุรัสมีเส้นทแยงมุมยาว 10√2 หน่วย จะมีด้านยาวกี่หน่วย", options: ["5", "10", "15", "20"], answer: 1, explanation: "เส้นทแยงมุม (d) และด้าน (a) ของสี่เหลี่ยมจัตุรัสสัมพันธ์กันคือ d² = a² + a² = 2a² ดังนั้น (10√2)² = 2a² => 200 = 2a² => a² = 100 ดังนั้น a = 10 หน่วย", hint: "เส้นทแยงมุมของสี่เหลี่ยมจัตุรัสแบ่งครึ่งเป็นสามเหลี่ยมมุมฉากหน้าจั่ว" }
+            ],
+            m2_real_numbers: [
+                { question: "ข้อใดเป็นจำนวนอตรรกยะ", options: ["√4", "√9", "√10", "0.5"], answer: 2, explanation: "จำนวนอตรรกยะคือจำนวนที่ไม่สามารถเขียนเป็นเศษส่วนหรือทศนิยมซ้ำได้ √4=2, √9=3, 0.5=1/2 เป็นจำนวนตรรกยะ แต่ √10 ถอดรากไม่ลงตัวและไม่ซ้ำ", hint: "จำนวนอตรรกยะคือจำนวนที่ติดรากแล้วถอดไม่ได้ หรือทศนิยมไม่ซ้ำไม่รู้จบ" },
+                { question: "ค่าของ √81 คือข้อใด", options: ["7", "8", "9", "10"], answer: 2, explanation: "รากที่สองที่เป็นบวกของ 81 คือ 9 เพราะ 9 × 9 = 81", hint: "หาตัวเลขที่คูณตัวเองแล้วได้ 81" },
+                { question: "ค่าประมาณของ √50 อยู่ระหว่างจำนวนเต็มใด", options: ["5 และ 6", "6 และ 7", "7 และ 8", "8 และ 9"], answer: 2, explanation: "เรารู้ว่า 7² = 49 และ 8² = 64 ดังนั้น √50 จึงมีค่าอยู่ระหว่าง 7 และ 8", hint: "หาจำนวนเต็มที่ยกกำลังสองแล้วใกล้เคียงที่สุด" },
+                { question: "จงหาค่าของ 3√2 + 5√2", options: ["8√2", "8√4", "15√2", "15√4"], answer: 0, explanation: "เมื่อตัวเลขในรากเหมือนกัน สามารถนำสัมประสิทธิ์ข้างหน้ามาบวกลบกันได้เลย เหมือนกับ 3x + 5x = 8x ดังนั้น 3√2 + 5√2 = (3+5)√2 = 8√2", hint: "ถ้ารากเหมือนกัน ให้นำตัวเลขข้างหน้ามาบวกกัน" },
+                { question: "จงเขียน √20 ให้อยู่ในรูปอย่างง่าย", options: ["2√5", "4√5", "5√2", "10√2"], answer: 0, explanation: "แยกตัวประกอบของ 20 คือ 4 × 5 จะได้ √20 = √(4×5) = √4 × √5 = 2√5", hint: "พยายามแยกตัวประกอบให้มีจำนวนที่ถอดรากได้" }
+            ],
+            m2_polynomials: [
+                { question: "จงแยกตัวประกอบของ x² - 25", options: ["(x-5)(x-5)", "(x+5)(x+5)", "(x-5)(x+5)", "(x-25)(x+1)"], answer: 2, explanation: "เข้าสูตรผลต่างกำลังสอง a² - b² = (a-b)(a+b) ในที่นี้ a=x, b=5 ดังนั้น x²-25 = (x-5)(x+5)", hint: "ใช้สูตรผลต่างกำลังสอง" },
+                { question: "จงแยกตัวประกอบของ y² + 8y + 16", options: ["(y+2)(y+8)", "(y+4)(y+4)", "(y-4)(y-4)", "(y+16)(y+1)"], answer: 1, explanation: "เข้าสูตรกำลังสองสมบูรณ์ (a+b)² = a²+2ab+b² ในที่นี้ a=y, b=4 จะได้ y²+2(y)(4)+4² = y²+8y+16 ดังนั้นคำตอบคือ (y+4)(y+4) หรือ (y+4)²", hint: "ใช้สูตรกำลังสองสมบูรณ์" },
+                { question: "จงแยกตัวประกอบของ a² + 5a + 6", options: ["(a+1)(a+6)", "(a-2)(a-3)", "(a+2)(a+3)", "(a-1)(a-6)"], answer: 2, explanation: "หาตัวเลข 2 ตัวที่คูณกันได้ 6 และบวกกันได้ 5 ซึ่งก็คือ 2 และ 3 ดังนั้นจะได้ (a+2)(a+3)", hint: "หาเลขที่คูณกันได้ตัวหลัง และบวกกันได้ตัวกลาง" },
+                { question: "จงแยกตัวประกอบของ b² - 7b + 10", options: ["(b-2)(b-5)", "(b+2)(b+5)", "(b-1)(b-10)", "(b+1)(b+10)"], answer: 0, explanation: "หาตัวเลข 2 ตัวที่คูณกันได้ 10 และบวกกันได้ -7 ซึ่งก็คือ -2 และ -5 ดังนั้นจะได้ (b-2)(b-5)", hint: "ถ้าตัวกลางเป็นลบ ตัวหลังเป็นบวก แสดงว่าต้องเป็นลบทั้งสองตัว" },
+                { question: "จงแยกตัวประกอบของ z² + 2z - 15", options: ["(z+3)(z-5)", "(z-3)(z+5)", "(z-3)(z-5)", "(z+3)(z+5)"], answer: 1, explanation: "หาตัวเลข 2 ตัวที่คูณกันได้ -15 และบวกกันได้ 2 ซึ่งก็คือ -3 และ 5 ดังนั้นจะได้ (z-3)(z+5)", hint: "ถ้าตัวหลังเป็นลบ แสดงว่าต้องมีตัวหนึ่งเป็นบวก ตัวหนึ่งเป็นลบ" }
+            ],
+            m2_transformations: [
+                { question: "การสะท้อนจุด (3, 4) ผ่านแกน x จะได้จุดใด", options: ["(3, -4)", "(-3, 4)", "(-3, -4)", "(4, 3)"], answer: 0, explanation: "การสะท้อนผ่านแกน x จะทำให้ค่าพิกัด y เปลี่ยนเป็นเครื่องหมายตรงข้าม แต่ค่า x ยังคงเดิม ดังนั้น (3, 4) จะกลายเป็น (3, -4)", hint: "สะท้อนแกน x ค่า y เปลี่ยน" }, 
+                { question: "การสะท้อนจุด (2, 5) ผ่านแกน y จะได้จุดใด", options: ["(2, -5)", "(-2, 5)", "(-2, -5)", "(5, 2)"], answer: 1, explanation: "การสะท้อนผ่านแกน y จะทำให้ค่าพิกัด x เปลี่ยนเป็นเครื่องหมายตรงข้าม แต่ค่า y ยังคงเดิม ดังนั้น (2, 5) จะกลายเป็น (-2, 5)", hint: "สะท้อนแกน y ค่า x เปลี่ยน" }, 
+                { question: "การหมุนจุด (2, 0) รอบจุดกำเนิด 90° ทวนเข็มนาฬิกา จะได้จุดใด", options: ["(0, 2)", "(0, -2)", "(-2, 0)", "(2, 0)"], answer: 0, explanation: "กฎการหมุน 90° ทวนเข็มนาฬิกา คือ (x, y) จะกลายเป็น (-y, x) ดังนั้น (2, 0) จะกลายเป็น (-0, 2) หรือ (0, 2)", hint: "กฎการหมุน 90° ทวนเข็มนาฬิกา: (x, y) -> (-y, x)" }, 
+                { question: "การเลื่อนขนานจุด (1, 3) ด้วยเวกเตอร์ (4, -2) จะได้จุดใด", options: ["(5, 1)", "(-3, 5)", "(4, 6)", "(5, 5)"], answer: 0, explanation: "การเลื่อนขนานคือการนำพิกัดมาบวกกัน: (1+4, 3+(-2)) = (5, 1)", hint: "นำพิกัด x บวกกัน และพิกัด y บวกกัน" }, 
+                { question: "ภาพที่ได้จากการแปลงทางเรขาคณิตจะ...........กับภาพต้นฉบับเสมอ", options: ["เท่ากันทุกประการ", "คล้ายกัน", "มีขนาดใหญ่กว่า", "มีขนาดเล็กกว่า"], answer: 0, explanation: "การแปลงทางเรขาคณิตพื้นฐาน (การเลื่อนขนาน, การสะท้อน, การหมุน) จะให้ภาพที่มีขนาดและรูปร่างเหมือนเดิมทุกประการ (Congruent)", hint: "คิดถึงการเลื่อนกระดาษ, พลิกกระดาษ, หรือหมุนกระดาษ" }
+            ],
+            m2_statistics: [
+                { question: "จากข้อมูล 2, 3, 5, 5, 10 ค่าเฉลี่ยเลขคณิตคือเท่าใด", options: ["3", "4", "5", "6"], answer: 2, explanation: "ค่าเฉลี่ยคือผลรวมของข้อมูลทั้งหมดหารด้วยจำนวนข้อมูล: (2+3+5+5+10) / 5 = 25 / 5 = 5", hint: "ค่าเฉลี่ย = ผลรวม / จำนวน" },
+                { question: "จากข้อมูล 1, 7, 3, 9, 5 มัธยฐานคือค่าใด", options: ["3", "5", "7", "9"], answer: 1, explanation: "ต้องเรียงข้อมูลจากน้อยไปมากก่อน: 1, 3, 5, 7, 9 มัธยฐานคือค่าที่อยู่ตรงกลาง ซึ่งคือ 5", hint: "มัธยฐานคือค่ากลาง ต้องเรียงข้อมูลก่อน" },
+                { question: "จากข้อมูล 2, 8, 4, 8, 3, 9, 8 ฐานนิยมคือค่าใด", options: ["2", "4", "8", "9"], answer: 2, explanation: "ฐานนิยมคือข้อมูลที่ซ้ำกันมากที่สุด ซึ่งในที่นี้คือ 8 (ซ้ำ 3 ครั้ง)", hint: "ฐานนิยมคือตัวที่ซ้ำบ่อยสุด" },
+                { question: "จากข้อมูล 10, 2, 8, 5, 12 พิสัยคือเท่าใด", options: ["7", "8", "10", "12"], answer: 2, explanation: "พิสัยคือค่าสูงสุดลบด้วยค่าต่ำสุด: 12 - 2 = 10", hint: "พิสัย = Max - Min" },
+                { question: "ถ้าข้อมูลชุดหนึ่งมีค่าเฉลี่ย 15 และมีข้อมูล 4 ตัว ผลรวมของข้อมูลชุดนี้คือเท่าใด", options: ["15", "30", "45", "60"], answer: 3, explanation: "จากสูตร ค่าเฉลี่ย = ผลรวม / จำนวน จะได้ ผลรวม = ค่าเฉลี่ย × จำนวน ดังนั้น ผลรวม = 15 × 4 = 60", hint: "ผลรวม = ค่าเฉลี่ย × จำนวนข้อมูล" }
+            ],
+            // --- ม.3 ---
+            m3_surface_volume: [
+                { question: "กล่องทรงสี่เหลี่ยมมุมฉาก กว้าง 5 ซม. ยาว 10 ซม. และสูง 4 ซม. จะมีปริมาตรเท่าใด", options: ["90 ลบ.ซม.", "150 ลบ.ซม.", "200 ลบ.ซม.", "250 ลบ.ซม."], answer: 2, explanation: "สูตรปริมาตรของทรงสี่เหลี่ยมมุมฉากคือ กว้าง × ยาว × สูง ดังนั้น ปริมาตร = 5 × 10 × 4 = 200 ลูกบาศก์เซนติเมตร", hint: "ปริมาตร = กว้าง × ยาว × สูง" }, 
+                { question: "ทรงกระบอกมีรัศมีฐาน 7 ซม. และสูง 10 ซม. จะมีปริมาตรประมาณเท่าใด (กำหนดให้ π ≈ 22/7)", options: ["1,540 ลบ.ซม.", "770 ลบ.ซม.", "490 ลบ.ซม.", "220 ลบ.ซม."], answer: 0, explanation: "สูตรปริมาตรทรงกระบอกคือ πr²h ดังนั้น ปริมาตร ≈ (22/7) × 7² × 10 = (22/7) × 49 × 10 = 22 × 7 × 10 = 1,540 ลูกบาศก์เซนติเมตร", hint: "สูตรปริมาตรทรงกระบอกคือ πr²h" }, 
+                { question: "ลูกบาศก์ที่มีความยาวแต่ละด้าน 6 ซม. จะมีพื้นที่ผิวทั้งหมดเท่าใด", options: ["36 ตร.ซม.", "144 ตร.ซม.", "180 ตร.ซม.", "216 ตร.ซม."], answer: 3, explanation: "ลูกบาศก์มี 6 ด้าน แต่ละด้านเป็นสี่เหลี่ยมจัตุรัสมีพื้นที่ 6 × 6 = 36 ตร.ซม. ดังนั้นพื้นที่ผิวทั้งหมดคือ 6 × 36 = 216 ตารางเซนติเมตร", hint: "พื้นที่ผิวลูกบาศก์ = 6 × (ด้าน)²" },
+                { question: "กรวยอันหนึ่งมีรัศมีฐาน 3 ซม. สูง 7 ซม. จะมีปริมาตรประมาณเท่าใด (กำหนดให้ π ≈ 22/7)", options: ["22 ลบ.ซม.", "44 ลบ.ซม.", "66 ลบ.ซม.", "88 ลบ.ซม."], answer: 2, explanation: "สูตรปริมาตรกรวยคือ (1/3)πr²h ดังนั้น ปริมาตร ≈ (1/3) × (22/7) × 3² × 7 = (1/3) × 22 × 9 = 22 × 3 = 66 ลูกบาศก์เซนติเมตร", hint: "ปริมาตรกรวยเป็น 1 ใน 3 ของทรงกระบอก" },
+                { question: "ทรงกลมมีรัศมี 3 ซม. จะมีปริมาตรเท่าใด", options: ["12π ลบ.ซม.", "24π ลบ.ซม.", "36π ลบ.ซม.", "54π ลบ.ซม."], answer: 2, explanation: "สูตรปริมาตรทรงกลมคือ (4/3)πr³ ดังนั้น ปริมาตร = (4/3) × π × 3³ = (4/3) × π × 27 = 4 × π × 9 = 36π ลูกบาศก์เซนติเมตร", hint: "สูตรปริมาตรทรงกลมคือ (4/3)πr³" }
+            ],
+            m3_linear_systems: [
+                { question: "จากระบบสมการ x + y = 5 และ x - y = 1 จงหาค่า x และ y", options: ["x=2, y=3", "x=3, y=2", "x=4, y=1", "x=1, y=4"], answer: 1, explanation: "นำสองสมการมาบวกกัน: (x+y)+(x-y) = 5+1 => 2x = 6 => x = 3 นำ x=3 แทนในสมการแรก: 3 + y = 5 => y = 2", hint: "ลองนำสองสมการมาบวกกันเพื่อกำจัดตัวแปร y" },
+                { question: "ซื้อส้ม 2 กก. และแอปเปิ้ล 1 กก. ราคา 70 บาท ถ้าซื้อส้ม 1 กก. และแอปเปิ้ล 2 กก. ราคา 80 บาท แอปเปิ้ลราคากิโลกรัมละเท่าใด", options: ["20 บาท", "25 บาท", "30 บาท", "35 บาท"], answer: 2, explanation: "ให้ส้ม=x, แอปเปิ้ล=y จะได้ 2x+y=70 (1) และ x+2y=80 (2). นำ (1)×2 ได้ 4x+2y=140 (3). นำ (3)-(2) ได้ 3x=60 => x=20. แทน x=20 ใน (1) ได้ 2(20)+y=70 => 40+y=70 => y=30", hint: "สร้าง 2 สมการ แล้วใช้วิธีกำจัดตัวแปร" },
+                { question: "ผลบวกของเลขสองจำนวนเป็น 15 และผลต่างเป็น 3 เลขจำนวนมากคือเลขใด", options: ["6", "9", "12", "14"], answer: 1, explanation: "ให้เลขสองจำนวนเป็น x, y จะได้ x+y=15 และ x-y=3. นำสองสมการมาบวกกัน: 2x=18 => x=9. และ y=6. เลขจำนวนมากคือ 9", hint: "ให้จำนวนเป็น x และ y แล้วสร้างระบบสมการ" },
+                { question: "คำตอบของระบบสมการ y = 2x และ x + y = 9 คือข้อใด", options: ["x=2, y=4", "x=3, y=6", "x=4, y=8", "x=5, y=10"], answer: 1, explanation: "ใช้วิธีแทนค่า นำ y = 2x ไปแทนในสมการที่สอง: x + (2x) = 9 => 3x = 9 => x = 3. ดังนั้น y = 2(3) = 6", hint: "ใช้วิธีการแทนค่า (Substitution)" },
+                { question: "ข้อใดคือจุดตัดของกราฟเส้นตรง 2x + y = 8 และ y = 4", options: ["(2, 4)", "(4, 2)", "(3, 4)", "(4, 3)"], answer: 0, explanation: "แทนค่า y = 4 ลงในสมการแรก: 2x + 4 = 8 => 2x = 4 => x = 2. ดังนั้นจุดตัดคือ (2, 4)", hint: "จุดตัดคือกราฟที่มีค่า x และ y ร่วมกัน" }
+            ],
+            m3_similarity: [
+                { question: "สามเหลี่ยมสองรูปที่คล้ายกัน จะมีสิ่งใดเท่ากันเสมอ", options: ["ความยาวด้าน", "พื้นที่", "ขนาดของมุม", "ความยาวเส้นรอบรูป"], answer: 2, explanation: "รูปสามเหลี่ยมที่คล้ายกัน (Similar Triangles) จะมีขนาดของมุมที่สมนัยกันเท่ากัน 3 คู่ แต่อัตราส่วนของความยาวด้านจะเท่ากัน ไม่จำเป็นต้องยาวเท่ากัน", hint: "คล้ายกันคือ 'ทรงเดียวกัน' แต่ 'ขนาดอาจต่างกัน'" },
+                { question: "ถ้า ΔABC ~ ΔXYZ และ AB=3, XY=6, BC=4 แล้ว YZ ยาวเท่าใด", options: ["6", "8", "10", "12"], answer: 1, explanation: "อัตราส่วนของด้านที่สมนัยกันจะเท่ากัน AB/XY = BC/YZ => 3/6 = 4/YZ => 1/2 = 4/YZ => YZ = 4 × 2 = 8", hint: "ตั้งอัตราส่วนของด้านที่สมนัยกัน" },
+                { question: "เสาธงสูง 10 เมตร มีเงายาว 5 เมตร ถ้าตึกข้างๆ มีเงายาว 15 เมตร ตึกจะสูงกี่เมตร", options: ["20 เมตร", "25 เมตร", "30 เมตร", "35 เมตร"], answer: 2, explanation: "เกิดสามเหลี่ยมคล้าย 2 รูป (สูง/เงา) = (สูง/เงา) => 10/5 = สูงตึก/15 => 2 = สูงตึก/15 => สูงตึก = 2 × 15 = 30 เมตร", hint: "ความสูงกับเงาจะสร้างสามเหลี่ยมคล้าย" },
+                { question: "รูปสี่เหลี่ยมสองรูปที่คล้ายกัน ไม่จำเป็นต้องมีสิ่งใดเท่ากัน", options: ["อัตราส่วนของเส้นทแยงมุม", "อัตราส่วนของความยาวด้าน", "พื้นที่", "ขนาดของมุม"], answer: 2, explanation: "รูปที่คล้ายกันจะมีมุมเท่ากันทุกมุม และอัตราส่วนของด้าน (รวมถึงเส้นทแยงมุม) จะเท่ากัน แต่อาจมีพื้นที่ไม่เท่ากัน", hint: "พื้นที่เกี่ยวกับ 'กำลังสอง' ของอัตราส่วนของด้าน" },
+                { question: "ถ้าอัตราส่วนความยาวด้านของสามเหลี่ยมคล้ายสองรูปคือ 1:3 แล้วอัตราส่วนของพื้นที่คือเท่าใด", options: ["1:3", "1:6", "1:9", "1:12"], answer: 2, explanation: "อัตราส่วนของพื้นที่ของรูปที่คล้ายกัน จะเท่ากับกำลังสองของอัตราส่วนของความยาวด้าน ดังนั้น อัตราส่วนพื้นที่ = (1:3)² = 1²:3² = 1:9", hint: "อัตราส่วนพื้นที่ = (อัตราส่วนด้าน)²" }
+            ],
+            m3_inequalities: [
+                { question: "จงหาคำตอบของอสมการ x + 3 > 7", options: ["x > 4", "x < 4", "x > 10", "x < 10"], answer: 0, explanation: "แก้เหมือนสมการ ย้าย 3 ไปลบ จะได้ x > 7 - 3 => x > 4", hint: "การย้ายข้างบวกลบไม่ทำให้เครื่องหมายอสมการเปลี่ยน" },
+                { question: "จงหาคำตอบของอสมการ 2y ≤ 10", options: ["y ≤ 2", "y ≥ 5", "y ≤ 5", "y ≥ 2"], answer: 2, explanation: "ย้าย 2 ไปหาร จะได้ y ≤ 10 / 2 => y ≤ 5", hint: "การคูณหรือหารด้วยจำนวนบวกไม่ทำให้เครื่องหมายเปลี่ยน" },
+                { question: "จงหาคำตอบของอสมการ -4a < 20", options: ["a < -5", "a > -5", "a < 5", "a > 5"], answer: 1, explanation: "นำ -4 ไปหารทั้งสองข้าง และต้องกลับเครื่องหมายอสมการ จะได้ a > 20 / (-4) => a > -5", hint: "สำคัญ! การคูณหรือหารด้วยจำนวนลบ ต้องกลับเครื่องหมายอสมการ" },
+                { question: "คำตอบของอสมการ 5 - x ≥ 2 คือข้อใด", options: ["x ≥ 3", "x ≤ 3", "x ≥ -3", "x ≤ -3"], answer: 1, explanation: "ย้าย 5 ไปลบได้ -x ≥ 2 - 5 => -x ≥ -3. นำ -1 ไปคูณทั้งสองข้างและกลับเครื่องหมาย จะได้ x ≤ 3", hint: "ระวังเครื่องหมายลบหน้าตัวแปร" },
+                { question: "เด็กคนหนึ่งต้องมีอายุเท่าใดจึงจะเข้าชมภาพยนตร์ประเภท '13+' ได้", options: ["x > 13", "x < 13", "x ≥ 13", "x ≤ 13"], answer: 2, explanation: "คำว่า '13+' หมายความว่าต้องมีอายุ 13 ปี หรือมากกว่านั้น ซึ่งตรงกับสัญลักษณ์ x ≥ 13", hint: "คำว่า 'ขึ้นไป' หรือ 'อย่างน้อย' คือเครื่องหมาย ≥" }
+            ],
+            m3_probability: [
+                { question: "ทอยลูกเต๋า 1 ลูก 1 ครั้ง ความน่าจะเป็นที่จะได้แต้มเป็นเลขคู่คือเท่าใด", options: ["1/6", "2/6", "3/6", "4/6"], answer: 2, explanation: "ผลลัพธ์ทั้งหมดคือ {1,2,3,4,5,6} (6 แบบ) เหตุการณ์ที่สนใจ (ได้เลขคู่) คือ {2,4,6} (3 แบบ) ดังนั้นความน่าจะเป็นคือ 3/6 หรือ 1/2", hint: "P(E) = จำนวนเหตุการณ์ที่สนใจ / จำนวนเหตุการณ์ทั้งหมด" },
+                { question: "หยิบไพ่ 1 ใบจากสำรับ (52 ใบ) ความน่าจะเป็นที่จะหยิบได้ไพ่โพแดง (Heart) คือเท่าใด", options: ["1/52", "4/52", "12/52", "13/52"], answer: 3, explanation: "ไพ่ในสำรับมี 4 ชุด (โพแดง, ข้าวหลามตัด, ดอกจิก, โพดำ) ชุดละ 13 ใบ ดังนั้นมีไพ่โพแดง 13 ใบ จากทั้งหมด 52 ใบ ความน่าจะเป็นคือ 13/52 หรือ 1/4", hint: "ไพ่ 1 สำรับมี 4 ชุด ชุดละ 13 ใบ" },
+                { question: "โยนเหรียญ 2 เหรียญ 1 ครั้ง ความน่าจะเป็นที่จะออกหัวทั้งสองเหรียญคือเท่าใด", options: ["1/4", "2/4", "3/4", "1/2"], answer: 0, explanation: "ผลลัพธ์ทั้งหมดคือ {HH, HT, TH, TT} (4 แบบ) เหตุการณ์ที่สนใจ (ออกหัวทั้งคู่) คือ {HH} (1 แบบ) ดังนั้นความน่าจะเป็นคือ 1/4", hint: "ลองเขียนผลลัพธ์ที่เป็นไปได้ทั้งหมด" },
+                { question: "กล่องใบหนึ่งมีลูกบอลสีแดง 3 ลูก สีขาว 5 ลูก สุ่มหยิบมา 1 ลูก ความน่าจะเป็นที่จะได้ลูกบอลสีขาวคือเท่าใด", options: ["3/5", "5/3", "3/8", "5/8"], answer: 3, explanation: "มีลูกบอลทั้งหมด 3+5 = 8 ลูก มีลูกบอลสีขาว 5 ลูก ดังนั้นความน่าจะเป็นคือ 5/8", hint: "อย่าลืมนำจำนวนลูกบอลทั้งหมดมาเป็นตัวส่วน" },
+                { question: "เหตุการณ์ใดมีความน่าจะเป็นเท่ากับ 1", options: ["พระอาทิตย์ขึ้นทางทิศตะวันตก", "ถูกรางวัลที่ 1", "ทอยลูกเต๋าได้แต้มน้อยกว่า 7", "โยนเหรียญออกหัว"], answer: 2, explanation: "ความน่าจะเป็นเท่ากับ 1 หมายถึงเหตุการณ์นั้นเกิดขึ้นแน่นอน 100% การทอยลูกเต๋า 1 ลูก จะได้แต้ม {1,2,3,4,5,6} ซึ่งทุกผลลัพธ์ล้วนน้อยกว่า 7", hint: "ความน่าจะเป็นเท่ากับ 1 คือเกิดขึ้นแน่นอน" }
+            ]
+        };
+
+        // --- DOM ELEMENTS ---
+        const mainScreen = document.getElementById('main-screen');
+        const topicScreen = document.getElementById('topic-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        // --- GAME STATE ---
+        let currentGrade = null;
+        let currentTopicId = null;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hintsUsed = 0;
+        let incorrectAnswers = [];
+
+        // --- FUNCTIONS ---
+        function showScreen(screen) {
+            mainScreen.classList.add('hidden');
+            topicScreen.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            screen.classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function populateTopics(grade) {
+            currentGrade = grade;
+            const gradeData = mathTopics[grade];
+            document.getElementById('grade-title').innerText = gradeData.name;
+            const container = document.getElementById('subtopics-container');
+            container.innerHTML = '';
+
+            gradeData.topics.forEach(topic => {
+                const topicCard = document.createElement('div');
+                topicCard.className = `p-4 rounded-lg shadow-md cursor-pointer transition duration-300 flex items-center bg-${topic.color}-100 hover:bg-${topic.color}-200`;
+                topicCard.dataset.topicId = topic.id;
+                topicCard.innerHTML = `
+                    <span class="text-3xl mr-4">${topic.icon}</span>
+                    <div>
+                        <h3 class="font-bold text-lg text-${topic.color}-800">${topic.name}</h3>
+                        <p class="text-sm text-${topic.color}-600">${questions[topic.id] ? `${questions[topic.id].length} คำถาม` : 'เร็วๆ นี้'}</p>
+                    </div>
+                `;
+                if (questions[topic.id] && questions[topic.id].length > 0) {
+                    topicCard.addEventListener('click', () => startGame(topic.id));
+                } else {
+                    topicCard.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+                container.appendChild(topicCard);
+            });
+
+            showScreen(topicScreen);
+        }
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startGame(topicId) {
+            currentTopicId = topicId;
+            currentQuestions = [...questions[topicId]];
+            shuffleArray(currentQuestions);
+            currentQuestionIndex = 0;
+            score = 0;
+            hintsUsed = 0;
+            incorrectAnswers = [];
+            
+            document.getElementById('score').innerText = score;
+            document.getElementById('topic-title').innerText = mathTopics[currentGrade].topics.find(t => t.id === topicId).name;
+            
+            showQuestion();
+            showScreen(gameScreen);
+        }
+
+        function showQuestion() {
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('explanation-container').classList.add('hidden');
+            document.getElementById('hint-btn').disabled = false;
+
+            const question = currentQuestions[currentQuestionIndex];
+            const progress = (currentQuestionIndex / currentQuestions.length) * 100;
+            
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+            document.getElementById('question-number').innerText = currentQuestionIndex + 1;
+            document.getElementById('total-questions').innerText = currentQuestions.length;
+            document.getElementById('question-text').innerText = question.question;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn w-full bg-white border-2 border-gray-300 hover:bg-gray-100 text-gray-800 font-medium py-3 px-4 rounded-lg';
+                button.innerText = option;
+                button.addEventListener('click', () => selectAnswer(index));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex) {
+            const question = currentQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option-btn');
+            
+            options.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === question.answer) {
+                options[selectedIndex].classList.add('correct');
+                score++;
+                document.getElementById('score').innerText = score;
+            } else {
+                options[selectedIndex].classList.add('incorrect');
+                options[question.answer].classList.add('correct');
+                incorrectAnswers.push({question: question.question, topic: document.getElementById('topic-title').innerText});
+            }
+
+            document.getElementById('explanation-text').innerHTML = question.explanation;
+            document.getElementById('explanation-container').classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function showNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < currentQuestions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            const maxScore = currentQuestions.length;
+            const percentage = (score / maxScore) * 100;
+
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('max-score').innerText = maxScore;
+            document.getElementById('correct-count').innerText = score;
+            document.getElementById('incorrect-count').innerText = maxScore - score;
+            document.getElementById('hint-count').innerText = hintsUsed;
+
+            const resultMessage = document.getElementById('result-message');
+            const resultEmoji = document.getElementById('result-emoji');
+            
+            if (percentage === 100) {
+                resultMessage.innerText = "สุดยอดไปเลย! คุณคือเซียนคณิตศาสตร์!";
+                resultEmoji.innerText = "🏆";
+                launchConfetti();
+            } else if (percentage >= 80) {
+                resultMessage.innerText = "เก่งมาก! คะแนนยอดเยี่ยม!";
+                resultEmoji.innerText = "🎉";
+                 launchConfetti();
+            } else if (percentage >= 50) {
+                resultMessage.innerText = "ทำได้ดี! พยายามอีกนิดนะ!";
+                resultEmoji.innerText = "👍";
+            } else {
+                resultMessage.innerText = "ไม่เป็นไรนะ ลองทบทวนแล้วสู้ใหม่อีกครั้ง!";
+                resultEmoji.innerText = "💪";
+            }
+            
+            const reviewContainer = document.getElementById('review-topics');
+            reviewContainer.innerHTML = '';
+            if(incorrectAnswers.length > 0) {
+                const uniqueTopics = [...new Set(incorrectAnswers.map(item => item.topic))];
+                uniqueTopics.forEach(topicName => {
+                    const li = document.createElement('li');
+                    li.innerText = topicName;
+                    reviewContainer.appendChild(li);
+                });
+            } else {
+                 const li = document.createElement('li');
+                 li.innerText = 'ไม่มีหัวข้อที่ต้องทบทวน ยอดเยี่ยม!';
+                 li.className = 'text-green-600';
+                 reviewContainer.appendChild(li);
+            }
+
+
+            showScreen(resultScreen);
+        }
+        
+        function launchConfetti() {
+            const container = document.getElementById('confetti-container');
+            container.innerHTML = '';
+            const colors = ['#2196f3', '#f44336', '#ffeb3b', '#4caf50', '#ff9800', '#9c27b0'];
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = `${Math.random() * 5}s`;
+                confetti.style.setProperty('--translateX', `${(Math.random() - 0.5) * 500}px`);
+                confetti.style.setProperty('--rotate', `${(Math.random() - 0.5) * 720}deg`);
+                container.appendChild(confetti);
+            }
+        }
+
+
+        // --- EVENT LISTENERS ---
+        document.querySelectorAll('.grade-btn, .topic-card').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const grade = e.currentTarget.dataset.grade;
+                populateTopics(grade);
+            });
+        });
+
+        document.getElementById('back-to-main').addEventListener('click', () => showScreen(mainScreen));
+        document.getElementById('back-to-topics').addEventListener('click', () => showScreen(topicScreen));
+        document.getElementById('next-btn').addEventListener('click', showNextQuestion);
+        
+        document.getElementById('hint-btn').addEventListener('click', () => {
+            const question = currentQuestions[currentQuestionIndex];
+            document.getElementById('hint-text').innerText = question.hint;
+            document.body.classList.add('show-modal');
+            document.getElementById('hint-btn').disabled = true;
+            hintsUsed++;
+        });
+
+        document.getElementById('close-hint').addEventListener('click', () => {
+            document.body.classList.remove('show-modal');
+        });
+
+        document.getElementById('retry-btn').addEventListener('click', () => startGame(currentTopicId));
+        document.getElementById('back-to-main-from-result').addEventListener('click', () => showScreen(mainScreen));
+    });
+    </script>
+</body>
+</html>
